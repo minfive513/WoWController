@@ -340,14 +340,12 @@ ui.chat_raise = function()
 
   if QuestLogFrame then
     QuestLogFrame:SetFrameStrata("FULLSCREEN")
-    QuestLogFrame:SetFrameLevel(ChatFrame1:GetFrameLevel() + 10)
     QuestLogFrame:Raise()
   end
   for i = 1, 5 do
     local bag = _G["ContainerFrame" .. i]
     if bag then
       bag:SetFrameStrata("FULLSCREEN")
-      bag:SetFrameLevel(ChatFrame1:GetFrameLevel() + 10)
       bag:Raise()
     end
   end
@@ -393,7 +391,6 @@ local function hook_frame_raise(frame)
         frame.oskLevel = frame:GetFrameLevel()
       end
       frame:SetFrameStrata("FULLSCREEN")
-      frame:SetFrameLevel(ChatFrame1:GetFrameLevel() + 10)
       frame:Raise()
     end
   end)
