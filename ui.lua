@@ -228,7 +228,7 @@ end
 local chatScrollUp = CreateFrame("Button", "WoWControllerChatScrollUp", UIParent, "UIPanelButtonTemplate")
 chatScrollUp:SetWidth(80)
 chatScrollUp:SetHeight(40)
-chatScrollUp:SetPoint("RIGHT", UIParent, "RIGHT", -20, 40)
+chatScrollUp:SetPoint("RIGHT", UIParent, "RIGHT", -20, -149)
 chatScrollUp:SetText("Up")
 chatScrollUp:SetFrameStrata("FULLSCREEN")
 chatScrollUp:SetFrameLevel(60)
@@ -238,7 +238,7 @@ chatScrollUp:SetScript("OnClick", function() ChatFrame1:ScrollUp() end)
 local chatScrollDown = CreateFrame("Button", "WoWControllerChatScrollDown", UIParent, "UIPanelButtonTemplate")
 chatScrollDown:SetWidth(80)
 chatScrollDown:SetHeight(40)
-chatScrollDown:SetPoint("RIGHT", UIParent, "RIGHT", -20, -10)
+chatScrollDown:SetPoint("RIGHT", UIParent, "RIGHT", -20, -199)
 chatScrollDown:SetText("Down")
 chatScrollDown:SetFrameStrata("FULLSCREEN")
 chatScrollDown:SetFrameLevel(60)
@@ -477,7 +477,7 @@ local kb = CreateFrame("Frame", "WoWControllerKeyboard", UIParent)
 kb:SetFrameStrata("FULLSCREEN")
 kb:SetWidth(840)
 kb:SetHeight(200)
-kb:SetPoint("CENTER", UIParent, "CENTER", 0, -150)
+kb:SetPoint("CENTER", UIParent, "BOTTOM", 0, 150)
 kb:EnableKeyboard(true)
 kb:Hide()
 kb.keys = {}
@@ -711,7 +711,8 @@ end
 
 kb:SetScript("OnShow", function()
   kb:ClearAllPoints()
-  kb:SetPoint("CENTER", UIParent, "CENTER", 0, -(UIParent:GetHeight() * 0.25))
+  local h = UIParent:GetHeight()
+  kb:SetPoint("CENTER", UIParent, "BOTTOM", 0, h * 0.25)
   kb.selected = 1
   local eb = ChatFrameEditBox or ChatFrame1EditBox
   if eb then eb:ClearFocus() end
