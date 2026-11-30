@@ -477,7 +477,7 @@ local kb = CreateFrame("Frame", "WoWControllerKeyboard", UIParent)
 kb:SetFrameStrata("FULLSCREEN")
 kb:SetWidth(840)
 kb:SetHeight(200)
-kb:SetPoint("CENTER", UIParent, "BOTTOM", 0, 150)
+kb:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, 0)
 kb:EnableKeyboard(true)
 kb:Hide()
 kb.keys = {}
@@ -711,8 +711,7 @@ end
 
 kb:SetScript("OnShow", function()
   kb:ClearAllPoints()
-  local h = UIParent:GetHeight()
-  kb:SetPoint("CENTER", UIParent, "BOTTOM", 0, h * 0.25)
+  kb:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, 0)
   kb.selected = 1
   local eb = ChatFrameEditBox or ChatFrame1EditBox
   if eb then eb:ClearFocus() end
