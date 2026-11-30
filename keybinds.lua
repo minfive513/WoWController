@@ -14,7 +14,7 @@ keybinds:SetScript("OnEvent", function()
     -- SetBinding("p", "WOWCONTROL4")                    -- Trackpad-Left: Spellbook
     -- SetBinding("MOUSEWHEELDOWN", "TARGETPREVIOUSENEMY") -- L1
     -- SetBinding("MOUSEWHEELUP", "TARGETNEARESTENEMY")    -- R1
-    SetBinding("1", "ACTIONBUTTON1")                    -- Y
+    SetBinding("BACKSPACE", "ACTIONBUTTON1")                    -- Y
     SetBinding("ENTER", "ACTIONBUTTON2")                    -- X
     SetBinding("3", "ACTIONBUTTON3")                    -- B
     SetBinding("4", "ACTIONBUTTON4")                    -- Right-Stick click
