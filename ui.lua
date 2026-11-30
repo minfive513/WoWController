@@ -224,6 +224,27 @@ ui.chat_restore_position = function(frame, saved)
   if saved.height then frame:SetHeight(saved.height) end
 end
 
+-- scroll buttons for fullscreen chat
+local chatScrollUp = CreateFrame("Button", "WoWControllerChatScrollUp", UIParent, "UIPanelButtonTemplate")
+chatScrollUp:SetWidth(80)
+chatScrollUp:SetHeight(40)
+chatScrollUp:SetPoint("RIGHT", UIParent, "RIGHT", -20, 40)
+chatScrollUp:SetText("Up")
+chatScrollUp:SetFrameStrata("FULLSCREEN")
+chatScrollUp:SetFrameLevel(60)
+chatScrollUp:Hide()
+chatScrollUp:SetScript("OnClick", function() ChatFrame1:ScrollUp() end)
+
+local chatScrollDown = CreateFrame("Button", "WoWControllerChatScrollDown", UIParent, "UIPanelButtonTemplate")
+chatScrollDown:SetWidth(80)
+chatScrollDown:SetHeight(40)
+chatScrollDown:SetPoint("RIGHT", UIParent, "RIGHT", -20, -10)
+chatScrollDown:SetText("Down")
+chatScrollDown:SetFrameStrata("FULLSCREEN")
+chatScrollDown:SetFrameLevel(60)
+chatScrollDown:Hide()
+chatScrollDown:SetScript("OnClick", function() ChatFrame1:ScrollDown() end)
+
 -- chat window layout: 5cm inset from the right edge, above the right action buttons
 ui.chat_layout_normal = function()
   ChatFrameEditBox:ClearAllPoints()
@@ -245,6 +266,8 @@ ui.chat_layout_normal = function()
   ChatFrame1.oskNormalApplied = 1
 
   if WoWControllerKeyboard then WoWControllerKeyboard:Hide() end
+  if chatScrollUp then chatScrollUp:Hide() end
+  if chatScrollDown then chatScrollDown:Hide() end
 end
 
 -- chat window layout: enlarged for the on-screen keyboard
@@ -269,6 +292,8 @@ ui.chat_layout_zoom = function()
     WoWControllerKeyboard:SetFrameLevel(50)
     WoWControllerKeyboard:Raise()
   end
+  if chatScrollUp then chatScrollUp:Show() end
+  if chatScrollDown then chatScrollDown:Show() end
 end
 
 -- remember the default draw order so the zoom can be undone
@@ -283,6 +308,17 @@ ui.chat_save_layers = function()
   ChatFrameEditBox.oskLevel = ChatFrameEditBox:GetFrameLevel()
   ChatFrame1.oskHelper.oskStrata = ChatFrame1.oskHelper:GetFrameStrata()
   ChatFrame1.oskHelper.oskLevel = ChatFrame1.oskHelper:GetFrameLevel()
+  if QuestLogFrame then
+    QuestLogFrame.oskStrata = QuestLogFrame:GetFrameStrata()
+    QuestLogFrame.oskLevel = QuestLogFrame:GetFrameLevel()
+  end
+  for i = 1, 5 do
+    local bag = _G["ContainerFrame" .. i]
+    if bag then
+      bag.oskStrata = bag:GetFrameStrata()
+      bag.oskLevel = bag:GetFrameLevel()
+    end
+  end
 end
 
 -- lift the chat above the normal UI while the keyboard is open
@@ -301,6 +337,20 @@ ui.chat_raise = function()
 
   ChatFrame1.oskHelper:SetFrameStrata("FULLSCREEN")
   ChatFrame1.oskHelper:SetFrameLevel(ChatFrame1:GetFrameLevel() - 1)
+
+  if QuestLogFrame then
+    QuestLogFrame:SetFrameStrata("FULLSCREEN")
+    QuestLogFrame:SetFrameLevel(ChatFrame1:GetFrameLevel() + 10)
+    QuestLogFrame:Raise()
+  end
+  for i = 1, 5 do
+    local bag = _G["ContainerFrame" .. i]
+    if bag then
+      bag:SetFrameStrata("FULLSCREEN")
+      bag:SetFrameLevel(ChatFrame1:GetFrameLevel() + 10)
+      bag:Raise()
+    end
+  end
 end
 
 ui.chat_restore_layers = function()
@@ -314,7 +364,54 @@ ui.chat_restore_layers = function()
   ChatFrameEditBox:SetFrameLevel(ChatFrameEditBox.oskLevel)
   ChatFrame1.oskHelper:SetFrameStrata(ChatFrame1.oskHelper.oskStrata)
   ChatFrame1.oskHelper:SetFrameLevel(ChatFrame1.oskHelper.oskLevel)
+  if QuestLogFrame and QuestLogFrame.oskStrata then
+    QuestLogFrame:SetFrameStrata(QuestLogFrame.oskStrata)
+    QuestLogFrame:SetFrameLevel(QuestLogFrame.oskLevel)
+    QuestLogFrame.oskStrata = nil
+    QuestLogFrame.oskLevel = nil
+  end
+  for i = 1, 5 do
+    local bag = _G["ContainerFrame" .. i]
+    if bag and bag.oskStrata then
+      bag:SetFrameStrata(bag.oskStrata)
+      bag:SetFrameLevel(bag.oskLevel)
+      bag.oskStrata = nil
+      bag.oskLevel = nil
+    end
+  end
 end
+
+local function hook_frame_raise(frame)
+  if not frame or frame.oskHooked then return end
+  frame.oskHooked = 1
+  local old = frame:GetScript("OnShow")
+  frame:SetScript("OnShow", function()
+    if old then old() end
+    if ChatFrame1.oskHelper and ChatFrame1.oskHelper.state == 1 then
+      if not frame.oskStrata then
+        frame.oskStrata = frame:GetFrameStrata()
+        frame.oskLevel = frame:GetFrameLevel()
+      end
+      frame:SetFrameStrata("FULLSCREEN")
+      frame:SetFrameLevel(ChatFrame1:GetFrameLevel() + 10)
+      frame:Raise()
+    end
+  end)
+end
+
+local function hook_chat_overlay_frames()
+  hook_frame_raise(QuestLogFrame)
+  for i = 1, 5 do
+    hook_frame_raise(_G["ContainerFrame" .. i])
+  end
+end
+
+hook_chat_overlay_frames()
+local overlayHook = CreateFrame("Frame")
+overlayHook:RegisterEvent("ADDON_LOADED")
+overlayHook:SetScript("OnEvent", function()
+  if arg1 == "Blizzard_QuestLog" then hook_chat_overlay_frames() end
+end)
 
 -- click anywhere on the chat window to toggle the on-screen keyboard
 ChatFrame1.oskHelper = CreateFrame("Button", nil, UIParent)
@@ -602,6 +699,7 @@ kb:SetScript("OnKeyDown", function()
   elseif key == "UP" then ui.osk_move(0, 1)
   elseif key == "DOWN" then ui.osk_move(0, -1)
   elseif key == "ENTER" then ui.osk_pick()
+  elseif key == "BACKSPACE" then key_backspace()
   --elseif key == "2" then key_insert(" ")
   --elseif key == "1" then key_backspace()
   elseif key == "ESCAPE" or key == "3" then ui.osk_cancel()
@@ -670,6 +768,12 @@ ui.manage_positions = function(a1, a2, a3)
 
   MainMenuBarLeftEndCap:SetPoint("RIGHT", MainMenuBarArtFrame, "LEFT", 30, 0)
   MainMenuBarRightEndCap:SetPoint("LEFT", MainMenuBarArtFrame, "RIGHT", -30, 0)
+
+  -- keep aura/buff frame above action bars
+  if BuffFrame then
+    BuffFrame:SetFrameStrata("HIGH")
+    BuffFrame:Raise()
+  end
 
   -- move pfQuest arrow if existing
   if pfQuest and pfQuest.route and pfQuest.route.arrow then
