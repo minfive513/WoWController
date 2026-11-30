@@ -319,6 +319,13 @@ ui.chat_save_layers = function()
       bag.oskLevel = bag:GetFrameLevel()
     end
   end
+  for i = 1, 4 do
+    local popup = _G["StaticPopup" .. i]
+    if popup then
+      popup.oskStrata = popup:GetFrameStrata()
+      popup.oskLevel = popup:GetFrameLevel()
+    end
+  end
 end
 
 -- lift the chat above the normal UI while the keyboard is open
@@ -349,6 +356,15 @@ ui.chat_raise = function()
       bag:Raise()
     end
   end
+  for i = 1, 4 do
+    local popup = _G["StaticPopup" .. i]
+    if popup then
+      popup:SetFrameStrata("FULLSCREEN")
+      popup:Raise()
+    end
+  end
+  if chatScrollUp then chatScrollUp:Raise() end
+  if chatScrollDown then chatScrollDown:Raise() end
 end
 
 ui.chat_restore_layers = function()
@@ -377,6 +393,15 @@ ui.chat_restore_layers = function()
       bag.oskLevel = nil
     end
   end
+  for i = 1, 4 do
+    local popup = _G["StaticPopup" .. i]
+    if popup and popup.oskStrata then
+      popup:SetFrameStrata(popup.oskStrata)
+      popup:SetFrameLevel(popup.oskLevel)
+      popup.oskStrata = nil
+      popup.oskLevel = nil
+    end
+  end
 end
 
 local function hook_frame_raise(frame)
@@ -400,6 +425,9 @@ local function hook_chat_overlay_frames()
   hook_frame_raise(QuestLogFrame)
   for i = 1, 5 do
     hook_frame_raise(_G["ContainerFrame" .. i])
+  end
+  for i = 1, 4 do
+    hook_frame_raise(_G["StaticPopup" .. i])
   end
 end
 
@@ -449,7 +477,7 @@ local kb = CreateFrame("Frame", "WoWControllerKeyboard", UIParent)
 kb:SetFrameStrata("FULLSCREEN")
 kb:SetWidth(840)
 kb:SetHeight(200)
-kb:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, -66)
+kb:SetPoint("CENTER", UIParent, "CENTER", 0, -150)
 kb:EnableKeyboard(true)
 kb:Hide()
 kb.keys = {}
@@ -528,7 +556,7 @@ local leftX = pad
 local rightX = pad + leftKeyW * 2 + pad * 2
 
 local left_rows = {
-  { { "say", function() key_insert("/say ") end }, { "group", function() key_insert("/p ") end } },
+  { { "say", function() key_insert("/say ") end }, { "party", function() key_insert("/p ") end } },
   { { "raid", function() key_insert("/raid ") end }, { "guild", function() key_insert("/guild ") end } },
 }
 for r = 1, table.getn(left_rows) do
@@ -682,6 +710,8 @@ ui.osk_cancel = function()
 end
 
 kb:SetScript("OnShow", function()
+  kb:ClearAllPoints()
+  kb:SetPoint("CENTER", UIParent, "CENTER", 0, -(UIParent:GetHeight() * 0.25))
   kb.selected = 1
   local eb = ChatFrameEditBox or ChatFrame1EditBox
   if eb then eb:ClearFocus() end

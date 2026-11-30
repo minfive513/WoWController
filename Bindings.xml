@@ -48,4 +48,13 @@
       WoWControllerUI.osk_pick()
     end
   </Binding>
+
+  <!-- Hold: switch action bar page -->
+  <Binding name="WOWACTIONPAGE" runOnUp="true" header="WOWCONTROL">
+    if ( keystate == "down" ) then
+      ChangeActionBarPage(2);
+    else
+      ChangeActionBarPage(1);
+    end
+  </Binding>
 </Bindings>
