@@ -498,9 +498,16 @@ kb:SetFrameStrata("FULLSCREEN")
 kb:SetWidth(912)
 kb:SetHeight(200)
 kb:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, -66)
-kb.bg = kb:CreateTexture(nil, "BACKGROUND")
-kb.bg:SetAllPoints(kb)
-kb.bg:SetTexture(0.08, 0.08, 0.08, 0.95)
+kb:SetFrameLevel(10)
+kb.bg = CreateFrame("Frame", nil, UIParent)
+kb.bg:SetFrameStrata("FULLSCREEN")
+kb.bg:SetFrameLevel(1)
+kb.bg.tex = kb.bg:CreateTexture(nil, "BACKGROUND")
+kb.bg.tex:SetAllPoints(kb.bg)
+kb.bg.tex:SetTexture(0.08, 0.08, 0.08, 0.95)
+kb.bg:SetPoint("TOPLEFT", kb, "TOPLEFT", 0, 192)
+kb.bg:SetPoint("BOTTOMRIGHT", kb, "BOTTOMRIGHT", 0, 192)
+kb.bg:Hide()
 kb:EnableKeyboard(true)
 kb:Hide()
 kb.keys = {}
@@ -744,10 +751,14 @@ end
 
 -- initialize OSK state when shown
 kb:SetScript("OnShow", function()
+  if kb.bg then kb.bg:Show() end
   kb.selected = 1
   local eb = ChatFrameEditBox or ChatFrame1EditBox
   if eb then eb:ClearFocus() end
   if ui.osk_update_highlight then ui.osk_update_highlight() end
+end)
+kb:SetScript("OnHide", function()
+  if kb.bg then kb.bg:Hide() end
 end)
 
 -- handle keyboard/controller key presses for OSK navigation and actions
