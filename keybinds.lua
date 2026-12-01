@@ -16,7 +16,8 @@ keybinds:SetScript("OnEvent", function()
     -- SetBinding("MOUSEWHEELDOWN", "TARGETPREVIOUSENEMY") -- L1
     -- SetBinding("MOUSEWHEELUP", "TARGETNEARESTENEMY")    -- R1
     SetBinding("BACKSPACE", "ACTIONBUTTON1")                    -- Y
-    SetBinding("ENTER", "ACTIONBUTTON2")                    -- X
+    SetBinding("ENTER", "JUMP")                             -- Jump
+    SetBinding("SPACE", "ACTIONBUTTON2")   
     SetBinding("3", "ACTIONBUTTON3")                    -- B
     SetBinding("4", "ACTIONBUTTON4")                    -- Right-Stick click
     -- -- Jump                                             -- A

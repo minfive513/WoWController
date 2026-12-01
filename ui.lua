@@ -498,14 +498,9 @@ kb:SetFrameStrata("FULLSCREEN")
 kb:SetWidth(912)
 kb:SetHeight(200)
 kb:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, -66)
-kb:SetBackdrop({
-  bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-  edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-  tile = true, tileSize = 16, edgeSize = 16,
-  insets = { left = 4, right = 4, top = 4, bottom = 4 }
-})
-kb:SetBackdropColor(0.08, 0.08, 0.08, 0.95)
-kb:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
+kb.bg = kb:CreateTexture(nil, "BACKGROUND")
+kb.bg:SetAllPoints(kb)
+kb.bg:SetTexture(0.08, 0.08, 0.08, 0.95)
 kb:EnableKeyboard(true)
 kb:Hide()
 kb.keys = {}
@@ -623,10 +618,10 @@ end
 local rightBottomY = pad + table.getn(kb_rows) * (keyH + pad)
 local rightTotalW = table.getn(kb_rows[1]) * (keyW + pad) - pad
 local bottomKeys = {
-  { "Space", function() key_insert(" ") end },
   { "Backspace", key_backspace },
-  { "Enter", key_enter },
+  { "Space", function() key_insert(" ") end },
   { "Close", function() ui.osk_cancel() end },
+  { "Enter", key_enter },
 }
 local bottomKeyW = math.floor((rightTotalW - (table.getn(bottomKeys) - 1) * pad) / table.getn(bottomKeys))
 for i = 1, table.getn(bottomKeys) do
