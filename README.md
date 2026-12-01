@@ -41,7 +41,7 @@ to match the gamepad layout.
 * Clicking on the chat window will zoom it and raise it above the rest of the UI to make space for the onscreen keyboard.
 * Added Onscreen keyboard when chatframe is in fullscreen mode
 
-![Keyboard](screenshots/chatframeFullscreen.jpg)
+![Keyboard](screenshots/chatframeFullscreen.png)
 *Chat is moved, to make space for screen keyboard*
 
 ![Outofrange](screenshots/movedToolTip.jpg)
