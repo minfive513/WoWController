@@ -57,6 +57,7 @@ ActionButtonJmp = CreateFrame("CheckButton", "ActionButtonJmp", MainMenuBarArtFr
 
 -- raise the default mouseover tooltip (~189px) vertical
 local tooltip_default_anchor = GameTooltip_SetDefaultAnchor
+-- override default tooltip anchor to keep it above the action buttons
 function GameTooltip_SetDefaultAnchor(tooltip, parent)
   tooltip_default_anchor(tooltip, parent)
   tooltip:ClearAllPoints()
@@ -65,8 +66,10 @@ function GameTooltip_SetDefaultAnchor(tooltip, parent)
     CONTAINER_OFFSET_Y + 189)
 end
 
+-- main controller UI frame
 local ui = CreateFrame("Frame", "WoWControllerUI", UIParent)
 ui:RegisterEvent("PLAYER_ENTERING_WORLD")
+-- hook frame position management once the player enters the world
 ui:SetScript("OnEvent", function()
   -- update ui when frame positions get managed
   ui.manage_positions_hook = UIParent_ManageFramePositions
@@ -74,6 +77,7 @@ ui:SetScript("OnEvent", function()
   ui:UnregisterAllEvents()
 end)
 
+-- run one initial layout pass, then stop updating
 ui:SetScript("OnUpdate", function()
   -- update ui once the first frame is shown
   UIParent_ManageFramePositions()
@@ -84,6 +88,7 @@ end)
 local actionhide = CreateFrame("Frame", "WoWControllerActionHide", BonusActionBarFrame)
 actionhide.buttons = {}
 
+-- show bonus/normal action buttons when the bonus bar is shown
 actionhide:SetScript("OnShow", function()
   for button, bonus in pairs(this.buttons) do
     if button:GetID() ~= 0 then
@@ -93,6 +98,7 @@ actionhide:SetScript("OnShow", function()
   end
 end)
 
+-- restore normal/bonus button visibility when the bonus bar is hidden
 actionhide:SetScript("OnHide", function()
   for button, bonus in pairs(this.buttons) do
     if button:GetID() ~= 0 then
@@ -102,6 +108,7 @@ actionhide:SetScript("OnHide", function()
   end
 end)
 
+-- reposition and skin a single action button (or resolve id to normal+bonus)
 ui.manage_button = function(self, frame, pos, x, y, image, bonus)
   if frame and tonumber(frame) then
     self:manage_button(_G["ActionButton" .. frame], pos, x, y, image)
@@ -154,6 +161,7 @@ ui.manage_button = function(self, frame, pos, x, y, image, bonus)
   end
 end
 
+-- style the dedicated jump action button
 ui.manage_jump_button = function(self, frame)
   local icon = _G[frame:GetName().."Icon"]
   local name = _G[frame:GetName().."Name"]
@@ -201,6 +209,7 @@ local buttonmap = {
 }
 
 -- snapshot a frame's current anchors/scale/size
+-- save a frame's position/size/scale so it can be restored later
 ui.chat_save_position = function(frame)
   local saved = { points = {}, scale = frame:GetScale(), width = frame:GetWidth(), height = frame:GetHeight() }
   local n = frame:GetNumPoints()
@@ -212,6 +221,7 @@ ui.chat_save_position = function(frame)
 end
 
 -- restore a snapshot made by ui.chat_save_position
+-- restore a previously saved frame position/size/scale
 ui.chat_restore_position = function(frame, saved)
   if not saved then return end
   frame:ClearAllPoints()
@@ -246,6 +256,7 @@ chatScrollDown:Hide()
 chatScrollDown:SetScript("OnClick", function() ChatFrame1:ScrollDown() end)
 
 -- chat window layout: 5cm inset from the right edge, above the right action buttons
+-- apply the normal (non-fullscreen) chat layout
 ui.chat_layout_normal = function()
   ChatFrameEditBox:ClearAllPoints()
   ChatFrameEditBox:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -189, 426)
@@ -271,6 +282,7 @@ ui.chat_layout_normal = function()
 end
 
 -- chat window layout: enlarged for the on-screen keyboard
+-- apply the fullscreen/zoomed chat layout and show the OSK
 ui.chat_layout_zoom = function()
   ui.chat_save_layers()
   if not ChatFrame1.oskSavedPos then
@@ -297,6 +309,7 @@ ui.chat_layout_zoom = function()
 end
 
 -- remember the default draw order so the zoom can be undone
+-- save chat frame strata/levels before raising them for fullscreen mode
 ui.chat_save_layers = function()
   if ChatFrame1.oskStrata then return end
 
@@ -329,6 +342,7 @@ ui.chat_save_layers = function()
 end
 
 -- lift the chat above the normal UI while the keyboard is open
+-- raise chat-related frames above normal UI for fullscreen mode
 ui.chat_raise = function()
   -- FULLSCREEN is above DIALOG/HIGH/MEDIUM/BACKGROUND, tooltips stay on top
   ChatFrame1:SetFrameStrata("FULLSCREEN")
@@ -367,6 +381,7 @@ ui.chat_raise = function()
   if chatScrollDown then chatScrollDown:Raise() end
 end
 
+-- restore chat frame strata/levels after leaving fullscreen mode
 ui.chat_restore_layers = function()
   if not ChatFrame1.oskStrata then return end
 
@@ -404,6 +419,7 @@ ui.chat_restore_layers = function()
   end
 end
 
+-- hook a frame's OnShow to raise it above fullscreen chat when needed
 local function hook_frame_raise(frame)
   if not frame or frame.oskHooked then return end
   frame.oskHooked = 1
@@ -421,6 +437,7 @@ local function hook_frame_raise(frame)
   end)
 end
 
+-- install fullscreen-chat overlay hooks for quest log, bags, and popups
 local function hook_chat_overlay_frames()
   hook_frame_raise(QuestLogFrame)
   for i = 1, 5 do
@@ -434,6 +451,7 @@ end
 hook_chat_overlay_frames()
 local overlayHook = CreateFrame("Frame")
 overlayHook:RegisterEvent("ADDON_LOADED")
+-- retry overlay hooks when relevant Blizzard addons load
 overlayHook:SetScript("OnEvent", function()
   if arg1 == "Blizzard_QuestLog" then hook_chat_overlay_frames() end
 end)
@@ -442,6 +460,7 @@ end)
 ChatFrame1.oskHelper = CreateFrame("Button", nil, UIParent)
 ChatFrame1.oskHelper:SetFrameStrata("BACKGROUND")
 ChatFrame1.oskHelper:SetAllPoints(ChatFrame1)
+-- toggle chat edit box visibility when clicking the chat area
 ChatFrame1.oskHelper:SetScript("OnClick", function()
   if not ChatFrameEditBox:IsVisible() then
     ChatFrameEditBox:Show()
@@ -451,6 +470,7 @@ ChatFrame1.oskHelper:SetScript("OnClick", function()
   end
 end)
 
+-- watch chat edit box visibility to enter/exit fullscreen chat mode
 ChatFrame1.oskHelper:SetScript("OnUpdate", function()
   if ChatFrameEditBox:IsVisible() and this.state ~= 1 then
     ui.chat_save_layers()
@@ -475,9 +495,17 @@ end)
 -- on-screen keyboard shown when chat is zoomed/fullscreen
 local kb = CreateFrame("Frame", "WoWControllerKeyboard", UIParent)
 kb:SetFrameStrata("FULLSCREEN")
-kb:SetWidth(840)
+kb:SetWidth(912)
 kb:SetHeight(200)
 kb:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, -66)
+kb:SetBackdrop({
+  bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+  edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+  tile = true, tileSize = 16, edgeSize = 16,
+  insets = { left = 4, right = 4, top = 4, bottom = 4 }
+})
+kb:SetBackdropColor(0.08, 0.08, 0.08, 0.95)
+kb:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
 kb:EnableKeyboard(true)
 kb:Hide()
 kb.keys = {}
@@ -492,17 +520,20 @@ kb.highlight:SetBackdropColor(1, 1, 0, 0.45)
 kb.highlight:SetBackdropBorderColor(1, 1, 1, 1)
 kb.highlight:Hide()
 
+-- return the active chat edit box, showing it if needed
 local function kb_editbox()
   local eb = ChatFrameEditBox or ChatFrame1EditBox
   if eb then eb:Show() end
   return eb
 end
 
+-- restore focus behavior after OSK input (clear in controller mode)
 local function kb_refocus(eb)
   if not eb then return end
   if kb.controller_mode then eb:ClearFocus() else eb:SetFocus() end
 end
 
+-- insert text into the chat edit box
 local function key_insert(text)
   local eb = kb_editbox()
   if not eb then return end
@@ -514,6 +545,7 @@ local function key_insert(text)
   kb_refocus(eb)
 end
 
+-- remove the last character from the chat edit box
 local function key_backspace()
   local eb = kb_editbox()
   if not eb then return end
@@ -521,6 +553,7 @@ local function key_backspace()
   kb_refocus(eb)
 end
 
+-- send chat input and close fullscreen chat/OSK
 local function key_enter()
   local eb = ChatFrameEditBox or ChatFrame1EditBox
   if not eb then return end
@@ -534,6 +567,7 @@ local function key_enter()
   if ui.chat_layout_normal then ui.chat_layout_normal() end
 end
 
+-- create an OSK button and register it in the keyboard grid
 local function make_key(text, w, h, x, y, onclick, zone, row, col)
   local b = CreateFrame("Button", nil, kb, "UIPanelButtonTemplate")
   b:SetWidth(w)
@@ -570,10 +604,10 @@ for r = 1, table.getn(left_rows) do
 end
 
 local kb_rows = {
-  {"z","x","c","v","b","n","m",",",".","/"},
-  {"a","s","d","f","g","h","j","k","l",";"},
-  {"q","w","e","r","t","y","u","i","o","p"},
-  {"1","2","3","4","5","6","7","8","9","0"},
+  {"z","x","c","v","b","n","m",",",".","/","!"},
+  {"a","s","d","f","g","h","j","k","l",";","?"},
+  {"q","w","e","r","t","y","u","i","o","p","_"},
+  {"1","2","3","4","5","6","7","8","9","0","="},
 }
 
 for r = 1, table.getn(kb_rows) do
@@ -604,6 +638,7 @@ end
 kb:SetWidth(rightX + table.getn(kb_rows[1]) * (keyW + pad) + pad)
 kb:SetHeight(pad + (table.getn(kb_rows) + 1) * (keyH + pad))
 
+-- update the OSK selection highlight to the currently selected key
 ui.osk_update_highlight = function()
   local b = kb.keys[kb.selected]
   if not b then kb.highlight:Hide() return end
@@ -613,6 +648,7 @@ ui.osk_update_highlight = function()
   kb.highlight:Show()
 end
 
+-- move OSK selection by direction across left/right zones
 ui.osk_move = function(dx, dy)
   local n = table.getn(kb.keys)
   if n == 0 then return end
@@ -625,7 +661,7 @@ ui.osk_move = function(dx, dy)
 
   local zone, row, col = cur.osk_zone, cur.osk_row, cur.osk_col
   local leftCols, leftMaxRow = 2, 2
-  local rightCols, rightMaxRow, rightBottomCols = 10, 5, 4
+  local rightCols, rightMaxRow, rightBottomCols = 11, 5, 4
 
   local function rightColsForRow(r)
     if r == 5 then return rightBottomCols end
@@ -691,6 +727,7 @@ ui.osk_move = function(dx, dy)
   ui.osk_update_highlight()
 end
 
+-- activate the currently selected OSK key
 ui.osk_pick = function()
   local b = kb.keys[kb.selected]
   if not b or not b.osk_action then return end
@@ -700,6 +737,7 @@ ui.osk_pick = function()
   ui.osk_update_highlight()
 end
 
+-- close the OSK/chat fullscreen mode without sending input
 ui.osk_cancel = function()
   local eb = ChatFrameEditBox or ChatFrame1EditBox
   if eb then eb:ClearFocus(); eb:Hide() end
@@ -709,6 +747,7 @@ ui.osk_cancel = function()
   if ui.chat_layout_normal then ui.chat_layout_normal() end
 end
 
+-- initialize OSK state when shown
 kb:SetScript("OnShow", function()
   kb.selected = 1
   local eb = ChatFrameEditBox or ChatFrame1EditBox
@@ -716,6 +755,7 @@ kb:SetScript("OnShow", function()
   if ui.osk_update_highlight then ui.osk_update_highlight() end
 end)
 
+-- handle keyboard/controller key presses for OSK navigation and actions
 kb:SetScript("OnKeyDown", function()
   if not WoWControllerKeyboard:IsVisible() then return end
   local key = arg1
@@ -731,6 +771,7 @@ kb:SetScript("OnKeyDown", function()
   end
 end)
 
+-- reposition UI elements after Blizzard manages frame positions
 ui.manage_positions = function(a1, a2, a3)
   -- run original function first
   ui.manage_positions_hook(a1, a2, a3)

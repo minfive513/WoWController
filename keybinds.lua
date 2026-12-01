@@ -1,6 +1,7 @@
 local keybinds = CreateFrame("Frame", "WoWControllerKeybinds")
 keybinds:RegisterEvent("PLAYER_LOGIN")
 keybinds:RegisterEvent("PLAYER_LOGOUT")
+-- handle login/logout to apply and restore controller keybindings
 keybinds:SetScript("OnEvent", function()
   if event == "PLAYER_LOGIN" then
     -- save previous keybinds

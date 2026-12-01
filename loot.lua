@@ -1,4 +1,5 @@
 -- local loot = CreateFrame("Frame", "WoWControllerLoot", LootFrame)
+-- -- reposition loot frame near cursor while looting
 -- loot:SetScript("OnUpdate", function()
 --   if GetNumLootItems() == 0 then HideUIPanel(LootFrame) return end
 -- 
@@ -22,6 +23,7 @@
 -- 	end
 -- end)
 -- 
+-- -- reset loot anchor tracking when the loot window opens
 -- loot:SetScript("OnShow", function()
 --   loot.last_button = nil
 -- end)
