@@ -848,5 +848,11 @@ ui.manage_positions = function(a1, a2, a3)
   end
 end
 
+-- Move Castbar
+if CastingBarFrame then
+  CastingBarFrame:ClearAllPoints()
+  CastingBarFrame:SetPoint("BOTTOM", UIParent, "BOTTOM", 200, 200)
+end
+
 -- save to main frame
 WoWController.ui = ui
