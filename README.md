@@ -7,7 +7,7 @@ Still work in progress, need to add a way to enter text in textfields like aucti
 > WARNING: This addon changes in-game keybinds to align with the Controllers's 'Keyboard (WASD) and Mouse' layout. If you run this addon on your PC, you might need to restore your old keybinds manually after.
 
 ![Overview](screenshots/overview.jpg)
-*Actionbar buttons are arranged in a controller like form*
+*Actionbar buttons are arranged in a controller like form, chatframe is moved*
 
 ## Installation (Vanilla, 1.12)
 1. Download **[Latest Version](<repository-url>/archive/master.zip)**
@@ -19,6 +19,8 @@ Still work in progress, need to add a way to enter text in textfields like aucti
 ## Keybinding
 
 The addon sets in-game keybinds based on the button mappings provided by Controller "Keyboard (WASD) and Mouse"-Layout:
+The bindings of the Arrow-keys and Space, Backspace, Enter is predefined because this binding is needed for the on screen keyboard control.
+
 ![Mapping](screenshots/mapping.jpeg)
 
 * The X (Enter) button is bound to jump
@@ -55,7 +57,7 @@ to match the gamepad layout.
 
 
 
-![Outofrange](screenshots/movedToolTip.jpg)
+![MovedToolTip](screenshots/movedToolTip.jpg)
 *Moved tool tip message so it cannot overlap with the action bar buttons*
 
 # Install
