@@ -2,7 +2,12 @@
 
 This is a fork of ShaguController (https://github.com/shagu/ShaguController) edited to be usable with Dualshock or Xbox Controller.
 
+Still work in progress, need to add a way to enter text in textfields like auctionhouse searchbar, Mailbox recipent textbox or e.g. "Add Friend" text boxes. Also the Chat OnScreenKeyboard still needs some polishing and optimizations.
+
 > WARNING: This addon changes in-game keybinds to align with the Controllers's 'Keyboard (WASD) and Mouse' layout. If you run this addon on your PC, you might need to restore your old keybinds manually after.
+
+![Overview](screenshots/overview,jpg)
+* Actionbar buttons are arranged in a controller like form*
 
 ## Installation (Vanilla, 1.12)
 1. Download **[Latest Version](<repository-url>/archive/master.zip)**
@@ -16,16 +21,19 @@ This is a fork of ShaguController (https://github.com/shagu/ShaguController) edi
 The addon sets in-game keybinds based on the button mappings provided by Controller "Keyboard (WASD) and Mouse"-Layout:
 ![Mapping](screenshots/mapping.jpeg)
 
-* The X button is bound to jump
-* The Square, Rectangle and Circle buttons are bound to the 3 action buttons on the right side
-* The D-Pad is bound to the 4 action buttons on the left side
-* The R1 buttons ist used for next-target selection
-+ The L1 Button is used to switch Actionbar Pages.
-* The UP/DOWN/LEFT/RIGHT buttons are bound to the 4 actions buttons on the left
-* Left Touchpad: Toggle Worldmap
-* Right Touchpad Button toggle bags
-* Share: Toggle quest log
-* Start: (ESC) Toggle Esc Menu
+* The X (Enter) button is bound to jump
+* The Square (Space), Rectangle (Backspace) and Circle (3) buttons are bound to the 3 action buttons on the right side
+* The D-Pad (Arrow Up/Down/Left/Right) is bound to the 4 action buttons on the left side
+* The R1 (Mouswheelup) buttons ist used for next-target selection
+* The L1 (i) Button is used to switch actionbar Pages.
+* The R2 trigger is bound to left mouse click.
+* The L2 trigger is bound to right mouse click.
+* The R3 (6) button is bound to actionbutton 6.
+* The L3 (4) button is bound to actionbutton 4.
+* Left Touchpad (M): Toggle Worldmap
+* Right Touchpad (B): Toggle bags
+* Share (l): Toggle quest log
+* Start: (ESC) Toggle Esc Menu/Cancel
 
 ## UI Changes
 
@@ -43,6 +51,9 @@ to match the gamepad layout.
 
 ![Keyboard](screenshots/chatframeFullscreen.png)
 *Chat is moved, to make space for screen keyboard*
+
+
+
 
 ![Outofrange](screenshots/movedToolTip.jpg)
 *Moved tool tip message so it cannot overlap with the action bar buttons*

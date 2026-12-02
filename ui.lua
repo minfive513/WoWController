@@ -193,11 +193,6 @@ local buttonmap = {
    -- left controls
    { 5, "BOTTOMLEFT",  220, 135, "Interface\\AddOns\\WoWController\\img\\up" },
    { 6, "BOTTOMLEFT",  220,  90, "" },
-
-   -- This is my personal preference where the last 3 buttons of an actionbar
-   -- are usually mapped and mandatory skills for me. If you want to continue
-   -- the line, change this to 7,8,9 and change the disabled ones to 10,11,12.
-   -- also make sure to update the keybinds.lua accordingly.
    { 7, "BOTTOMLEFT", 265,  90, "Interface\\AddOns\\WoWController\\img\\right" },
    { 8, "BOTTOMLEFT", 220,  45, "Interface\\AddOns\\WoWController\\img\\down" },
    { 9, "BOTTOMLEFT", 175,  90, "Interface\\AddOns\\WoWController\\img\\left" },
