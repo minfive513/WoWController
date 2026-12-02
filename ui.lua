@@ -823,6 +823,12 @@ ui.manage_positions = function(a1, a2, a3)
   ReputationWatchBarTexture0:SetPoint("LEFT", ReputationWatchBar, "LEFT")
   ReputationWatchBarTexture1:SetPoint("RIGHT", ReputationWatchBar, "RIGHT")
 
+  -- cast bar
+  if CastingBarFrame then
+    CastingBarFrame:ClearAllPoints()
+    CastingBarFrame:SetPoint("BOTTOM", UIParent, "BOTTOM", 200, 200)
+  end
+
   -- move elements for reduced actionbar size
   MainMenuMaxLevelBar0:SetPoint("LEFT", MainMenuBarArtFrame, "LEFT")
   MainMenuBarTexture2:SetPoint("LEFT", MainMenuBarArtFrame, "LEFT")
@@ -846,12 +852,6 @@ ui.manage_positions = function(a1, a2, a3)
   if pfQuest and pfQuest.route and pfQuest.route.arrow then
     pfQuest.route.arrow:SetPoint("CENTER", 0, -120)
   end
-end
-
--- Move Castbar
-if CastingBarFrame then
-  CastingBarFrame:ClearAllPoints()
-  CastingBarFrame:SetPoint("BOTTOM", UIParent, "BOTTOM", 200, 200)
 end
 
 -- save to main frame
