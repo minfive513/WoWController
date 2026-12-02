@@ -6,7 +6,7 @@ Still work in progress, need to add a way to enter text in textfields like aucti
 
 > WARNING: This addon changes in-game keybinds to align with the Controllers's 'Keyboard (WASD) and Mouse' layout. If you run this addon on your PC, you might need to restore your old keybinds manually after.
 
-![Overview](screenshots/overview,jpg)
+![Overview](screenshots/overview.jpg)
 *Actionbar buttons are arranged in a controller like form*
 
 ## Installation (Vanilla, 1.12)
